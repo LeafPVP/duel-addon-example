@@ -1,0 +1,5 @@
+id: last-standing
+name: Last Standing
+version: 1.0.0
+main: com.example.laststanding.LastStandingAddon
+api-version: "2.3"
