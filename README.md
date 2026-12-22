@@ -275,7 +275,7 @@ List<String> items = settings.getAsJsonArray("items").asList().stream()
 
 ### 기본템과 배치 저장
 
-`kitItems()`를 선언하면 플레이어가 로비에서 기본템의 위치를 바꿔 저장할 수 있습니다. 배열의 인덱스는 `PlayerInventory#getContents()`의 슬롯 번호입니다.
+`kitItems()`를 선언하면 플레이어가 로비에서 기본템의 위치를 바꿔 저장할 수 있습니다. 미니게임은 로비 핫바의 키트 설정 메뉴에 나옵니다. 배열의 인덱스는 `PlayerInventory#getContents()`의 슬롯 번호입니다.
 
 ```java
 @Override
@@ -428,7 +428,7 @@ public ResourcePackInfo resourcePack() {
 
 ### 로비 화면
 
-`queueMenu()`는 큐 화면에서 미니게임을 우클릭하면 열리는 화면입니다. `kitItems()`도 있으면 쉬프트 우클릭으로 열립니다.
+`queueMenu()`는 큐 화면에서 미니게임을 우클릭하면 열리는 화면입니다.
 
 ```java
 @Override
