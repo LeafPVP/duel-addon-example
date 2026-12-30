@@ -390,6 +390,44 @@ private Component teamName(int team) {
 }
 ```
 
+### 매치 기록
+
+승패는 duel이 저장합니다. 생존 시간이나 킬 수처럼 플레이어마다 남길 기록은 `Minigame`에서 등록하고, 값은 경기 중에 `setStat`으로 넘깁니다. duel API 2.6부터 쓸 수 있으므로 의존성은 `2.6.0-SNAPSHOT`, `api-version`은 `"2.6"` 이상이어야 합니다.
+
+```java
+@Override
+public List<RoundStat> roundStats() {
+    return List.of(
+            RoundStat.time("survival_time", "생존 시간"),
+            RoundStat.count("kills", "킬"),
+            new RoundStat("max_height", "최고 높이", value -> "Y " + Math.round(value)));
+}
+```
+
+`RoundStat.time`에는 틱을 넘기고, 화면에는 `분:초`로 나옵니다. 다음은 예제의 `eliminate`에 생존 시간을 더한 것입니다. `startedAt`은 `onReady`에서 `Bukkit.getCurrentTick()`으로 정합니다.
+
+```java
+private void eliminate(Player player) {
+    if (!alive.remove(player.getUniqueId())) return;
+    saveSurvivalTime(player.getUniqueId());
+    context.world().sendMessage(Component.text(player.getName() + " 탈락!"));
+    List<Integer> teams = alive.stream().map(this::teamOf).distinct().toList();
+    if (teams.size() <= 1) {
+        alive.forEach(this::saveSurvivalTime);
+        context.end(teams.isEmpty() ? null : teams.getFirst());
+    }
+}
+
+private void saveSurvivalTime(UUID uuid) {
+    context.setStat(uuid, "survival_time", Bukkit.getCurrentTick() - startedAt);
+}
+```
+
+- 값은 **`context.end()`를 부르기 전에** 모두 넣습니다. `onEnd`에서 넣은 값은 저장되지 않습니다.
+- 모두 나가면 `context.end()`를 부르지 않아도 duel이 판을 끝냅니다. 이때 남길 값은 `onQuit`에서 넣습니다.
+- 등록한 순서대로 표시되고, 값을 넣지 않은 기록은 나오지 않습니다. 선승제에서는 판마다 따로 저장됩니다.
+- 지난 경기의 값이 키로 남아 있으므로 공개한 뒤에는 **키를 바꾸지 않습니다.** 값의 뜻이나 단위가 달라지면 새 키를 씁니다.
+
 ### 보이스챗
 
 | 메서드 | 동작 |
